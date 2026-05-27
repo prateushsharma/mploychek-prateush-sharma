@@ -1,0 +1,100 @@
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="brand-section">
+      <div class="brand-logo">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="8" fill="var(--accent)"/>
+          <path d="M12 20L18 26L28 14" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="brand-name">MPloyChek</h1>
+      <p class="brand-tagline">Digital Background Verification Portal</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" novalidate>
+      @if (errorMessage()) {
+        <div class="error-banner">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1ZM7.25 5a.75.75 0 0 1 1.5 0v3a.75.75 0 0 1-1.5 0V5Zm.75 6.5a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"/>
+          </svg>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <div class="form-field">
+        <label for="userId">User ID</label>
+        <input
+          id="userId"
+          type="text"
+          formControlName="userId"
+          placeholder="Enter your user ID"
+          autocomplete="username"
+          [class.invalid]="hasError('userId', 'required') || hasError('userId', 'minlength')"
+        />
+        @if (hasError('userId', 'required')) {
+          <span class="field-error">User ID is required</span>
+        }
+        @if (hasError('userId', 'minlength')) {
+          <span class="field-error">Minimum 3 characters</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          [class.invalid]="hasError('password', 'required') || hasError('password', 'minlength')"
+        />
+        @if (hasError('password', 'required')) {
+          <span class="field-error">Password is required</span>
+        }
+        @if (hasError('password', 'minlength')) {
+          <span class="field-error">Minimum 6 characters</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="role">Login As</label>
+        <div class="role-toggle">
+          <button
+            type="button"
+            class="role-btn"
+            [class.active]="loginForm.get('role')?.value === 'General User'"
+            (click)="loginForm.patchValue({ role: 'General User' })"
+          >
+            General User
+          </button>
+          <button
+            type="button"
+            class="role-btn"
+            [class.active]="loginForm.get('role')?.value === 'Admin'"
+            (click)="loginForm.patchValue({ role: 'Admin' })"
+          >
+            Admin
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        class="submit-btn"
+        [disabled]="isLoading()"
+      >
+        @if (isLoading()) {
+          <span class="spinner"></span>
+          Authenticating...
+        } @else {
+          Sign In
+        }
+      </button>
+    </form>
+
+    <p class="login-footer">
+      Secured by MPloyChek &middot; Digital Verification Platform
+    </p>
+  </div>
+</div>

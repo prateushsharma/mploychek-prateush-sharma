@@ -1,0 +1,167 @@
+<div class="dashboard">
+  <!-- Top nav bar -->
+  <nav class="top-bar">
+    <div class="nav-brand">
+      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" class="nav-icon">
+        <rect width="28" height="28" rx="6" fill="var(--accent)"/>
+        <path d="M8 14L12 18L20 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="nav-title">MPloyChek</span>
+    </div>
+    <div class="nav-actions">
+      @if (isAdmin()) {
+        <a routerLink="/admin" class="nav-link">Admin Panel</a>
+      }
+      <span class="user-badge">{{ user()?.firstName || '...' }}</span>
+      <button class="logout-btn" (click)="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <!-- Profile Card -->
+    <section class="profile-section">
+      <h2 class="section-title">My Profile</h2>
+      @if (isLoadingProfile()) {
+        <div class="skeleton-card">
+          <div class="skeleton-line w-40"></div>
+          <div class="skeleton-line w-60"></div>
+          <div class="skeleton-line w-30"></div>
+        </div>
+      } @else if (user()) {
+        <div class="profile-card">
+          <div class="profile-avatar">
+            {{ user()!.firstName.charAt(0) }}{{ user()!.lastName.charAt(0) }}
+          </div>
+          <div class="profile-info">
+            <h3 class="profile-name">{{ user()!.firstName }} {{ user()!.lastName }}</h3>
+            <div class="profile-meta">
+              <span class="meta-item">
+                <strong>User ID:</strong> {{ user()!.userId }}
+              </span>
+              <span class="meta-item">
+                <strong>Email:</strong> {{ user()!.email }}
+              </span>
+              <span class="meta-item">
+                <strong>Role:</strong>
+                <span class="role-tag" [class.admin]="user()!.role === 'Admin'">
+                  {{ user()!.role }}
+                </span>
+              </span>
+              <span class="meta-item">
+                <strong>Department:</strong> {{ user()!.department }}
+              </span>
+              <span class="meta-item">
+                <strong>Last Login:</strong>
+                {{ user()!.lastLogin ? (user()!.lastLogin | date:'medium') : 'First login' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Stats Row -->
+    @if (!isLoadingRecords()) {
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-value">{{ stats().total }}</span>
+          <span class="stat-label">Total Records</span>
+        </div>
+        <div class="stat-card verified">
+          <span class="stat-value">{{ stats().verified }}</span>
+          <span class="stat-label">Verified</span>
+        </div>
+        <div class="stat-card pending">
+          <span class="stat-value">{{ stats().pending }}</span>
+          <span class="stat-label">Pending</span>
+        </div>
+        <div class="stat-card rejected">
+          <span class="stat-value">{{ stats().rejected }}</span>
+          <span class="stat-label">Rejected</span>
+        </div>
+      </div>
+    }
+
+    <!-- Records Section -->
+    <section class="records-section">
+      <div class="section-header">
+        <h2 class="section-title">Verification Records</h2>
+        <div class="delay-control">
+          <label for="delay">API Delay (ms):</label>
+          <input
+            id="delay"
+            type="number"
+            [ngModel]="apiDelay()"
+            (ngModelChange)="apiDelay.set($event)"
+            min="0"
+            max="5000"
+            step="500"
+            class="delay-input"
+          />
+          <button class="reload-btn" (click)="reloadWithDelay()" [disabled]="isLoadingRecords()">
+            @if (isLoadingRecords()) {
+              <span class="spinner"></span>
+            } @else {
+              Reload
+            }
+          </button>
+          @if (appliedDelay() > 0) {
+            <span class="delay-badge">{{ appliedDelay() }}ms delay applied</span>
+          }
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="error-banner">{{ errorMessage() }}</div>
+      }
+
+      @if (isLoadingRecords()) {
+        <div class="table-skeleton">
+          @for (i of [1,2,3,4]; track i) {
+            <div class="skeleton-row">
+              <div class="skeleton-line w-30"></div>
+              <div class="skeleton-line w-20"></div>
+              <div class="skeleton-line w-15"></div>
+              <div class="skeleton-line w-40"></div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Details</th>
+                <th>Verified At</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (record of records(); track record._id) {
+                <tr>
+                  <td class="td-title">{{ record.title }}</td>
+                  <td>
+                    <span class="category-tag">{{ record.category }}</span>
+                  </td>
+                  <td>
+                    <app-status-badge [status]="record.status" />
+                  </td>
+                  <td class="td-details">{{ record.details }}</td>
+                  <td class="td-date">
+                    {{ record.verifiedAt ? (record.verifiedAt | date:'mediumDate') : '—' }}
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" class="empty-state">No records found</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </main>
+</div>

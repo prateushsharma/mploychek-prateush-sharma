@@ -1,0 +1,198 @@
+<div class="admin">
+  <nav class="top-bar">
+    <div class="nav-brand">
+      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" class="nav-icon">
+        <rect width="28" height="28" rx="6" fill="var(--accent)"/>
+        <path d="M8 14L12 18L20 10" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="nav-title">MPloyChek</span>
+    </div>
+    <div class="nav-actions">
+      <a routerLink="/dashboard" class="nav-link">Dashboard</a>
+      <button class="logout-btn" (click)="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">User Management</h1>
+      <button class="btn-primary" (click)="openCreateModal()">+ Add User</button>
+    </div>
+
+    @if (successMessage()) {
+      <div class="alert alert-success">{{ successMessage() }}</div>
+    }
+    @if (errorMessage()) {
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    }
+
+    @if (isLoading()) {
+      <div class="table-skeleton">
+        @for (i of [1,2,3]; track i) {
+          <div class="skeleton-row">
+            <div class="skeleton-line w-20"></div>
+            <div class="skeleton-line w-30"></div>
+            <div class="skeleton-line w-15"></div>
+            <div class="skeleton-line w-15"></div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>User ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users(); track user._id) {
+              <tr>
+                <td class="td-id">{{ user.userId }}</td>
+                <td class="td-name">{{ user.firstName }} {{ user.lastName }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                  <span class="role-tag" [class.admin]="user.role === 'Admin'">
+                    {{ user.role }}
+                  </span>
+                </td>
+                <td>{{ user.department }}</td>
+                <td>
+                  <span class="status-dot" [class.active]="user.isActive"></span>
+                  {{ user.isActive ? 'Active' : 'Inactive' }}
+                </td>
+                <td class="td-actions">
+                  <button class="btn-icon edit" (click)="openEditModal(user)" title="Edit">
+                    ✎
+                  </button>
+                  <button class="btn-icon delete" (click)="deleteUser(user)" title="Delete">
+                    ✕
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-state">No users found</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </main>
+
+  <!-- Create Modal -->
+  @if (showCreateModal()) {
+    <div class="modal-backdrop" (click)="closeModals()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>Create New User</h2>
+          <button class="modal-close" (click)="closeModals()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="c-userId">User ID</label>
+              <input id="c-userId" type="text" [formControl]="createForm.controls['userId']" class="form-input" />
+              @if (createForm.controls['userId'].touched && createForm.controls['userId'].invalid) {
+                <span class="form-error">User ID is required (min 3 chars)</span>
+              }
+            </div>
+            <div class="form-group">
+              <label for="c-email">Email</label>
+              <input id="c-email" type="email" [formControl]="createForm.controls['email']" class="form-input" />
+              @if (createForm.controls['email'].touched && createForm.controls['email'].invalid) {
+                <span class="form-error">Valid email is required</span>
+              }
+            </div>
+            <div class="form-group">
+              <label for="c-password">Password</label>
+              <input id="c-password" type="password" [formControl]="createForm.controls['password']" class="form-input" />
+              @if (createForm.controls['password'].touched && createForm.controls['password'].invalid) {
+                <span class="form-error">Password required (min 6 chars)</span>
+              }
+            </div>
+            <div class="form-group">
+              <label for="c-firstName">First Name</label>
+              <input id="c-firstName" type="text" [formControl]="createForm.controls['firstName']" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="c-lastName">Last Name</label>
+              <input id="c-lastName" type="text" [formControl]="createForm.controls['lastName']" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="c-role">Role</label>
+              <select id="c-role" [formControl]="createForm.controls['role']" class="form-input">
+                <option value="General User">General User</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="c-dept">Department</label>
+              <input id="c-dept" type="text" [formControl]="createForm.controls['department']" class="form-input" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" (click)="closeModals()">Cancel</button>
+          <button class="btn-primary" (click)="createUser()">Create User</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Edit Modal -->
+  @if (showEditModal()) {
+    <div class="modal-backdrop" (click)="closeModals()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2>Edit User — {{ editingUser()?.userId }}</h2>
+          <button class="modal-close" (click)="closeModals()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="e-firstName">First Name</label>
+              <input id="e-firstName" type="text" [formControl]="editForm.controls['firstName']" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="e-lastName">Last Name</label>
+              <input id="e-lastName" type="text" [formControl]="editForm.controls['lastName']" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="e-email">Email</label>
+              <input id="e-email" type="email" [formControl]="editForm.controls['email']" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="e-role">Role</label>
+              <select id="e-role" [formControl]="editForm.controls['role']" class="form-input">
+                <option value="General User">General User</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="e-dept">Department</label>
+              <input id="e-dept" type="text" [formControl]="editForm.controls['department']" class="form-input" />
+            </div>
+            <div class="form-group checkbox-group">
+              <label>
+                <input type="checkbox" [formControl]="editForm.controls['isActive']" />
+                Active
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" (click)="closeModals()">Cancel</button>
+          <button class="btn-primary" (click)="updateUser()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
