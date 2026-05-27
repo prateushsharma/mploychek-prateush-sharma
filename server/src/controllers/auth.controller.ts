@@ -48,7 +48,7 @@ export class AuthController {
       await user.save();
 
       const token = signToken({
-        sub: user._id as string,
+        sub: user._id.toString(),
         userId: user.userId,
         role: user.role,
       });

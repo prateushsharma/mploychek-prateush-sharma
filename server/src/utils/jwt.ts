@@ -1,7 +1,7 @@
-import jwt from 'jsonwebtoken';
+import jwt, { SignOptions } from 'jsonwebtoken';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-fallback-secret';
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '24h';
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '86400'; // 24h in seconds
 
 export interface TokenPayload {
   sub: string;
@@ -10,7 +10,8 @@ export interface TokenPayload {
 }
 
 export function signToken(payload: TokenPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+  const opts: SignOptions = { expiresIn: Number(JWT_EXPIRES_IN) };
+  return jwt.sign(payload, JWT_SECRET, opts);
 }
 
 export function verifyToken(token: string): TokenPayload {

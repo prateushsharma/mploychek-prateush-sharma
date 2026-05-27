@@ -99,43 +99,43 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="c-userId">User ID</label>
-              <input id="c-userId" type="text" [formControl]="createForm.controls['userId']" class="form-input" />
+              <input id="c-userId" type="text" [formControl]="$any(createForm.controls['userId'])" class="form-input" />
               @if (createForm.controls['userId'].touched && createForm.controls['userId'].invalid) {
                 <span class="form-error">User ID is required (min 3 chars)</span>
               }
             </div>
             <div class="form-group">
               <label for="c-email">Email</label>
-              <input id="c-email" type="email" [formControl]="createForm.controls['email']" class="form-input" />
+              <input id="c-email" type="email" [formControl]="$any(createForm.controls['email'])" class="form-input" />
               @if (createForm.controls['email'].touched && createForm.controls['email'].invalid) {
                 <span class="form-error">Valid email is required</span>
               }
             </div>
             <div class="form-group">
               <label for="c-password">Password</label>
-              <input id="c-password" type="password" [formControl]="createForm.controls['password']" class="form-input" />
+              <input id="c-password" type="password" [formControl]="$any(createForm.controls['password'])" class="form-input" />
               @if (createForm.controls['password'].touched && createForm.controls['password'].invalid) {
                 <span class="form-error">Password required (min 6 chars)</span>
               }
             </div>
             <div class="form-group">
               <label for="c-firstName">First Name</label>
-              <input id="c-firstName" type="text" [formControl]="createForm.controls['firstName']" class="form-input" />
+              <input id="c-firstName" type="text" [formControl]="$any(createForm.controls['firstName'])" class="form-input" />
             </div>
             <div class="form-group">
               <label for="c-lastName">Last Name</label>
-              <input id="c-lastName" type="text" [formControl]="createForm.controls['lastName']" class="form-input" />
+              <input id="c-lastName" type="text" [formControl]="$any(createForm.controls['lastName'])" class="form-input" />
             </div>
             <div class="form-group">
               <label for="c-role">Role</label>
-              <select id="c-role" [formControl]="createForm.controls['role']" class="form-input">
+              <select id="c-role" [formControl]="$any(createForm.controls['role'])" class="form-input">
                 <option value="General User">General User</option>
                 <option value="Admin">Admin</option>
               </select>
             </div>
             <div class="form-group">
               <label for="c-dept">Department</label>
-              <input id="c-dept" type="text" [formControl]="createForm.controls['department']" class="form-input" />
+              <input id="c-dept" type="text" [formControl]="$any(createForm.controls['department'])" class="form-input" />
             </div>
           </div>
         </div>
@@ -159,30 +159,30 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="e-firstName">First Name</label>
-              <input id="e-firstName" type="text" [formControl]="editForm.controls['firstName']" class="form-input" />
+              <input id="e-firstName" type="text" [formControl]="$any(editForm.controls['firstName'])" class="form-input" />
             </div>
             <div class="form-group">
               <label for="e-lastName">Last Name</label>
-              <input id="e-lastName" type="text" [formControl]="editForm.controls['lastName']" class="form-input" />
+              <input id="e-lastName" type="text" [formControl]="$any(editForm.controls['lastName'])" class="form-input" />
             </div>
             <div class="form-group">
               <label for="e-email">Email</label>
-              <input id="e-email" type="email" [formControl]="editForm.controls['email']" class="form-input" />
+              <input id="e-email" type="email" [formControl]="$any(editForm.controls['email'])" class="form-input" />
             </div>
             <div class="form-group">
               <label for="e-role">Role</label>
-              <select id="e-role" [formControl]="editForm.controls['role']" class="form-input">
+              <select id="e-role" [formControl]="$any(editForm.controls['role'])" class="form-input">
                 <option value="General User">General User</option>
                 <option value="Admin">Admin</option>
               </select>
             </div>
             <div class="form-group">
               <label for="e-dept">Department</label>
-              <input id="e-dept" type="text" [formControl]="editForm.controls['department']" class="form-input" />
+              <input id="e-dept" type="text" [formControl]="$any(editForm.controls['department'])" class="form-input" />
             </div>
             <div class="form-group checkbox-group">
               <label>
-                <input type="checkbox" [formControl]="editForm.controls['isActive']" />
+                <input type="checkbox" [formControl]="$any(editForm.controls['isActive'])" />
                 Active
               </label>
             </div>
