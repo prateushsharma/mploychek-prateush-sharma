@@ -1,88 +1,78 @@
 # MPloyChek User Portal
 
-A role-based user management portal built with **Angular 17** and **Node.js/Express** backend. Features JWT authentication, role-based access control (RBAC), and async data processing with configurable API delays.
+A full-stack **Angular 17 + Node.js/Express** SPA for digital background verification management.
 
 ## Tech Stack
 
-### Frontend
-- Angular 17 (Standalone Components, Signals)
-- Angular Router with Route Guards
-- Reactive Forms with validation
-- SCSS with CSS custom properties
-
-### Backend
-- Node.js + Express + TypeScript
-- JWT-based authentication
-- MongoDB (via Mongoose) for persistent storage
-- Configurable async processing with artificial delay simulation
+- **Frontend:** Angular 17 (standalone components, signals, lazy-loaded routes)
+- **Backend:** Node.js + Express + TypeScript
+- **Database:** MongoDB (Mongoose ODM)
+- **Auth:** JWT-based authentication with role-based access control
 
 ## Features
 
-- **Authentication** – Login with role-based access (General User / Admin)
-- **User Dashboard** – View profile details and paginated record listings
-- **Admin Panel** – Full user management (CRUD) with role assignment
-- **Async Processing** – Configurable API delay parameter to demonstrate async handling
-- **Lazy Loading** – Feature modules loaded on demand for performance
-- **Interceptors** – Centralized auth token injection and error handling
+- **Login** — Authenticate with User ID, Password, and Role selection (General User / Admin)
+- **Dashboard** — View user profile, verification records in a table, summary stats, and configurable API delay to demonstrate async processing
+- **Admin Panel** — Full CRUD for user management (create, edit, delete users in MongoDB)
+- **Role-Based Access** — Route guards + API middleware enforcing General User vs Admin permissions
+- **Modular Architecture** — Core services, interceptors, guards, and feature modules following Angular best practices
 
 ## Project Structure
 
 ```
-mploychek-user-portal/
-├── src/                    # Angular frontend
-│   ├── app/
-│   │   ├── core/           # Guards, interceptors, services
-│   │   ├── features/       # Feature modules (auth, dashboard, admin)
-│   │   ├── shared/         # Reusable components, pipes, directives
-│   │   └── app.config.ts
-│   ├── assets/
-│   └── environments/
-├── server/                 # Express backend
-│   ├── src/
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   └── index.ts
-│   └── package.json
-└── README.md
+src/app/
+├── core/               # Singleton services, guards, interceptors, models
+│   ├── guards/
+│   ├── interceptors/
+│   ├── models/
+│   └── services/
+├── features/           # Lazy-loaded feature components
+│   ├── auth/           # Login page
+│   ├── dashboard/      # User dashboard with records table
+│   └── admin/          # Admin user management panel
+└── shared/             # Reusable components (StatusBadge, etc.)
+
+server/
+├── src/
+│   ├── controllers/    # Auth + User route handlers
+│   ├── middleware/      # JWT auth + role authorization
+│   ├── models/         # Mongoose schemas (User, Record)
+│   ├── routes/         # Express route definitions
+│   ├── seed/           # Database seeding script
+│   └── utils/          # JWT helpers, delay simulation
 ```
 
-## Getting Started
+## Setup
 
 ### Prerequisites
-- Node.js >= 18
-- MongoDB (local or Atlas connection string)
-- Angular CLI (`npm i -g @angular/cli`)
+- Node.js 18+
+- MongoDB (local or Atlas)
 
-### Backend Setup
+### Backend
+
 ```bash
 cd server
 npm install
-cp .env.example .env    # configure your MongoDB URI and JWT secret
-npm run dev
+cp .env.example .env   # configure MONGO_URI and JWT_SECRET
+npm run dev            # starts on http://localhost:3000
 ```
 
-### Frontend Setup
+### Frontend
+
 ```bash
 npm install
-ng serve
+npm start              # starts on http://localhost:4200 (proxies API to :3000)
 ```
 
-Navigate to `http://localhost:4200`. The API proxies to `http://localhost:3000`.
+### Seed Credentials
 
-## API Endpoints
+| User ID  | Password   | Role         |
+|----------|------------|--------------|
+| admin01  | Admin@123  | Admin        |
+| user01   | User@123   | General User |
+| user02   | User@123   | General User |
+| user03   | User@123   | General User |
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/auth/login` | Public | Authenticate user |
-| POST | `/api/auth/register` | Admin | Create new user |
-| GET | `/api/users/me` | User | Get current user profile |
-| GET | `/api/users/records` | User | Get user records (supports `?delay=ms`) |
-| GET | `/api/users` | Admin | List all users |
-| PUT | `/api/users/:id` | Admin | Update user |
-| DELETE | `/api/users/:id` | Admin | Delete user |
+## API Delay Demo
 
-## License
-
-Private – Code assessment submission.
+The dashboard includes a configurable delay parameter (0-5000ms) that gets passed to the backend API. This demonstrates async processing with loading states, skeleton UIs, and Angular signals reactivity.
